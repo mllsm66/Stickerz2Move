@@ -63,7 +63,7 @@ npx tauri build --bundles app         # macOS: .app unter src-tauri/target/relea
 cd src-tauri && cargo test --release  # Tests
 ```
 
-Ein Tag `v*` baut über GitHub Actions beide portablen Versionen und legt ein Release an.
+Jeder Push auf `main` baut über GitHub Actions beide portablen Versionen. Steht in `src-tauri/tauri.conf.json` eine neue Versionsnummer, legt die CI dazu ein Release `v<Version>` an.
 
 ## Lizenz
 
