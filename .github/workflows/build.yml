@@ -1,0 +1,100 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux-Bibliotheken für Tauri
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev
+      - name: Tests
+        working-directory: src-tauri
+        run: cargo test --release
+      - name: Sicherheitsprüfung der Abhängigkeiten
+        working-directory: src-tauri
+        run: |
+          cargo install cargo-audit --locked
+          cargo audit
+      - name: Lizenzprüfung
+        working-directory: src-tauri
+        run: |
+          cargo install cargo-about --locked --features cli
+          cargo about generate about.hbs -o /dev/null
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+          - os: macos-latest
+            name: macOS
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Lizenzliste erzeugen
+        working-directory: src-tauri
+        shell: bash
+        run: |
+          cargo install cargo-about --locked --features cli
+          cargo about generate about.hbs -o ../LIZENZEN-BIBLIOTHEKEN.html
+
+      - name: Windows bauen
+        if: matrix.name == 'Windows'
+        shell: pwsh
+        run: |
+          npx tauri build --no-bundle
+          New-Item -ItemType Directory -Force dist/Stickerz2Move | Out-Null
+          Copy-Item src-tauri/target/release/stickerz2move.exe dist/Stickerz2Move/Stickerz2Move.exe
+          Copy-Item LICENSE, THIRD-PARTY-NOTICES.md, LIZENZEN-BIBLIOTHEKEN.html dist/Stickerz2Move/
+          Compress-Archive -Path dist/Stickerz2Move -DestinationPath dist/Stickerz2Move-Windows.zip
+
+      - name: macOS bauen (Apple Silicon und Intel)
+        if: matrix.name == 'macOS'
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          npx tauri build --target universal-apple-darwin --bundles app
+          mkdir -p dist/Stickerz2Move
+          cp -R src-tauri/target/universal-apple-darwin/release/bundle/macos/Stickerz2Move.app dist/Stickerz2Move/
+          cp LICENSE THIRD-PARTY-NOTICES.md LIZENZEN-BIBLIOTHEKEN.html dist/Stickerz2Move/
+          ditto -c -k --keepParent dist/Stickerz2Move dist/Stickerz2Move-macOS.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Stickerz2Move-${{ matrix.name }}
+          path: dist/Stickerz2Move-${{ matrix.name }}.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Prüfsummen
+        run: cd dist && sha256sum *.zip > SHA256SUMS.txt
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --title "Stickerz2Move $TAG" --notes "Portable Versionen für Windows und macOS. Prüfsummen in SHA256SUMS.txt."

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' sticker: http://sticker.localhost; style-src 'self'; script-src 'self'; connect-src ipc: http://ipc.localhost">
+  <title>Stickerz2Move</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <!-- 1. Start -->
+    <section id="start" class="view" aria-labelledby="start-title">
+      <div id="drop" class="drop">
+        <svg class="drop-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M14 8h28l14 14v28a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z" class="sheet"/>
+          <path d="M42 8v8a6 6 0 0 0 6 6h8z" class="peel"/>
+          <circle cx="25" cy="31" r="2.6" class="face"/><circle cx="39" cy="31" r="2.6" class="face"/>
+          <path d="M23 39q9 8 18 0" class="smile"/>
+        </svg>
+        <h1 id="start-title">Chat-Export hier ablegen</h1>
+        <p class="secondary">Die ZIP-Datei aus WhatsApp, mit Medien exportiert.</p>
+        <button id="pick" class="primary" type="button">ZIP-Datei auswählen …</button>
+        <p id="start-error" class="error" role="alert" hidden></p>
+      </div>
+      <details class="howto">
+        <summary>So bekommst du den Export</summary>
+        <ol>
+          <li>Schicke alle Sticker in WhatsApp in einen Chat, zum Beispiel an dich selbst.</li>
+          <li>Öffne die Chat-Info und tippe auf „Chat exportieren“, dann auf „Medien anhängen“.</li>
+          <li>Hol die ZIP-Datei auf diesen Computer, zum Beispiel per AirDrop oder E-Mail.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- 2. Umwandeln -->
+    <section id="loading" class="view center" hidden aria-labelledby="loading-title">
+      <h1 id="loading-title">Sticker werden umgewandelt</h1>
+      <progress id="bar" max="1" value="0" aria-labelledby="loading-title"></progress>
+      <p id="count" class="secondary" aria-live="polite">ZIP-Datei wird gelesen …</p>
+    </section>
+
+    <!-- 3. Übersicht -->
+    <section id="review" class="view" hidden aria-labelledby="review-title">
+      <header class="review-head">
+        <div>
+          <h1 id="review-title">Übersicht</h1>
+          <p id="summary" class="secondary"></p>
+        </div>
+        <button id="again" type="button">Andere ZIP …</button>
+      </header>
+
+      <section id="choices" aria-labelledby="choices-title" hidden>
+        <div class="section-head">
+          <div>
+            <h2 id="choices-title">Passen nicht ohne Weiteres</h2>
+            <p class="secondary">Signal erlaubt pro Sticker höchstens 300 KB und 3 Sekunden. Entscheide, wie diese Sticker mitkommen.</p>
+          </div>
+          <div class="bulk" role="group" aria-label="Für alle übernehmen">
+            <span class="secondary">Für alle:</span>
+            <button type="button" data-all="anim">Animiert</button>
+            <button type="button" data-all="still">Standbild</button>
+            <button type="button" data-all="skip">Weglassen</button>
+          </div>
+        </div>
+        <ul id="choice-list" class="choice-list"></ul>
+      </section>
+
+      <section aria-labelledby="ready-title">
+        <div class="section-head">
+          <div>
+            <h2 id="ready-title">Bereit</h2>
+            <p class="secondary">Klicke einen Sticker an, um ihn wegzulassen.</p>
+          </div>
+        </div>
+        <ul id="ready-grid" class="grid"></ul>
+      </section>
+
+      <section id="errors" aria-labelledby="errors-title" hidden>
+        <h2 id="errors-title">Nicht lesbar</h2>
+        <ul id="error-list" class="error-list secondary"></ul>
+      </section>
+    </section>
+
+    <!-- 4. Fertig -->
+    <section id="done" class="view center" hidden aria-labelledby="done-title">
+      <svg class="done-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 25l7 7 13-15"/></svg>
+      <h1 id="done-title"></h1>
+      <p id="done-folders" class="secondary"></p>
+      <button id="reveal" class="primary" type="button">Im Ordner zeigen</button>
+      <div class="steps">
+        <h2>So kommen sie in Signal</h2>
+        <ol>
+          <li>Öffne Signal Desktop.</li>
+          <li>Wähle im Menü „Datei“ den Eintrag zum Erstellen und Hochladen eines Sticker-Packs.</li>
+          <li>Zieh alle Dateien aus dem Ordner in das Fenster.</li>
+          <li>Wähle für jeden Sticker ein Emoji.</li>
+          <li>Trag Titel und Autor ein, lade hoch und installiere das Pack.</li>
+        </ol>
+        <p class="secondary">Ein Pack lässt sich nach dem Hochladen nicht mehr ändern. Prüf die Auswahl also vorher.</p>
+      </div>
+      <button id="restart" type="button">Weitere ZIP umwandeln</button>
+    </section>
+  </main>
+
+  <footer id="bar-export" class="export" hidden>
+    <label for="pack-name">Pack-Name</label>
+    <input id="pack-name" type="text" maxlength="60" placeholder="Meine Sticker" autocomplete="off" spellcheck="false">
+    <span id="export-count" class="secondary" aria-live="polite"></span>
+    <button id="export" class="primary" type="button">Exportieren …</button>
+  </footer>
+
+  <div id="drop-overlay" class="overlay" hidden aria-hidden="true"><span>Loslassen zum Umwandeln</span></div>
+</body>
+</html>
