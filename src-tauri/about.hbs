@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Stickerz2Move – Lizenzen der Bibliotheken</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;max-width:860px;margin:2em auto;padding:0 1em}pre{white-space:pre-wrap;background:#f4f4f6;padding:1em;border-radius:8px}</style></head>
+<body>
+<h1>Lizenzen der verwendeten Bibliotheken</h1>
+<p>Stickerz2Move enthält die folgenden Open-Source-Bibliotheken. Der Quelltext aller Bibliotheken ist auf crates.io verfügbar.</p>
+{{#each licenses}}
+<h2>{{name}}</h2>
+<p>Verwendet von: {{#each used_by}}<a href="{{#if crate.repository}}{{crate.repository}}{{else}}https://crates.io/crates/{{crate.name}}{{/if}}">{{crate.name}} {{crate.version}}</a>{{#unless @last}}, {{/unless}}{{/each}}</p>
+<pre>{{text}}</pre>
+{{/each}}
+</body></html>
