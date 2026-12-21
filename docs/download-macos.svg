@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="64" viewBox="0 0 300 64" role="img" aria-label="Download für macOS">
+  <rect width="300" height="64" rx="14" fill="#5B4CCF"/>
+  <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M36 20v20M28 33l8 8 8-8M26 46h20"/>
+  </g>
+  <text x="64" y="30" fill="#fff" font-family="-apple-system, 'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="600">Download für macOS</text>
+  <text x="64" y="48" fill="#E4E0FF" font-family="-apple-system, 'Segoe UI', system-ui, sans-serif" font-size="12">ab macOS 11 · Apple Silicon und Intel</text>
+</svg>

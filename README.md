@@ -4,6 +4,14 @@ Bringt deine WhatsApp-Sticker nach Signal. Du gibst der App einen WhatsApp-Chat-
 
 Läuft als portable App unter Windows und macOS. Kein Konto, kein Internet, keine Installation.
 
+<p align="center">
+  <a href="https://github.com/mllsm66/Stickerz2Move/releases/latest/download/Stickerz2Move-Windows.zip"><img src="docs/download-windows.svg" alt="Download für Windows" width="300"></a>
+  &nbsp;
+  <a href="https://github.com/mllsm66/Stickerz2Move/releases/latest/download/Stickerz2Move-macOS.zip"><img src="docs/download-macos.svg" alt="Download für macOS" width="300"></a>
+</p>
+
+<p align="center"><a href="https://github.com/mllsm66/Stickerz2Move/releases/latest">Alle Versionen und Prüfsummen</a></p>
+
 ![Start](docs/start.png)
 
 ![Übersicht](docs/uebersicht.png)
